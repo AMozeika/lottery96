@@ -1,0 +1,11 @@
+[package]
+name = "lottery96"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+num-bigint = "0.4.8"
+
+[dev-dependencies]
+serde_json = "1"

@@ -1,0 +1,12 @@
+/build/
+/upstream/
+/circomlib/
+/rust/target/
+__pycache__/
+*.pyc
+*.zkey
+*.ptau
+*.wtns
+*.wasm
+*.r1cs
+.DS_Store
