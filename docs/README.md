@@ -1,6 +1,6 @@
 # Risks of using the Taylor approximation in Cryptarchia leader election
 
-Version 1.5.1 · 18 December 2026
+Version 1.6.0 · 19 December 2026
 
 ## Executive summary
 
@@ -12,7 +12,7 @@ Version 1.5.1 · 18 December 2026
 
 The prototype pairs four-bit digits of a scaled exponent and uses fixed lookup tables. This reduces the lottery’s public inputs from two to one and bounds the per-note probability error before ticket discretization by 3.331 × 10⁻²⁸. Sections 6.5–6.7 quantify the effect of stake splitting. Deployment would require node integration and a consensus security analysis.
 
-The [Lottery96 repository](https://github.com/AMozeika/lottery96) contains the experimental implementation. Download [release v0.2.0](https://github.com/AMozeika/lottery96/releases/tag/v0.2.0) for the Circom circuit, Rust and Python code, test vectors, benchmark results and the native benchmarking harness.
+The [Lottery96 repository](https://github.com/AMozeika/lottery96) contains the experimental implementation. Download [release v0.2.0](https://github.com/AMozeika/lottery96/releases/tag/v0.2.0) for the Circom circuit, Rust and Python code, test vectors, mathematical analysis and complete native benchmarking harness. Section 7.5 explains how to check the published tables or run both experiments on Apple Silicon.
 
 **How much can splitting help?** For a single 64-bit note split into any number of eligible positive integer notes, the prototype limits the increase in the probability of at least one win to less than 3.331 × 10⁻²⁸ per slot. This assumes independent uniform tickets and a common estimate. Rounding can move the probability in either direction. Proposition 1 proves the bound, and Figure 1 compares the effect with Taylor.
 
@@ -677,7 +677,7 @@ Each row uses equal notes. The probability columns are percentages. The two Δ c
 | 1,000 | 3.33333333% | 3.33333333% | +6.439 × 10⁻⁶ | −1.709 × 10⁻²⁵ |
 | 100,000,000 | 3.33333333% | 3.33333333% | +6.439 × 10⁻⁶ | −1.425 × 10⁻²⁰ |
 
-![Change in the probability of at least one win per slot as the number of notes increases from 1 to 100. Taylor gives a gain, while the 96-bit lottery gives a tiny loss in this example.](assets/stake-splitting-v1.5.1.png)
+![Change in the probability of at least one win per slot as the number of notes increases from 1 to 100. Taylor gives a gain, while the 96-bit lottery gives a tiny loss in this example.](assets/stake-splitting-v1.6.0.png)
 
 *Figure 1. Effect of dividing 100,000,000 stake units among 1 to 100 notes at D = 100,000,000 and f = 1/30. Each dot compares a partition with the original single note. When equal division is impossible, note values differ by at most one unit. The left panel uses units of 10⁻⁶ and the right panel uses 10⁻²⁶. The vertical scales differ by a factor of 10²⁰.*
 
@@ -747,13 +747,51 @@ The prototype verified faster in 53 of 60 pairs in this run. Both experiments sh
 
 | Source | Role |
 |---|---|
-| [Lottery96 repository](https://github.com/AMozeika/lottery96) and [v0.2.0 release](https://github.com/AMozeika/lottery96/releases/tag/v0.2.0) | Experimental 96-bit exponential lottery described in Section 6 |
+| [Lottery96 repository](https://github.com/AMozeika/lottery96) and [v0.2.0 release](https://github.com/AMozeika/lottery96/releases/tag/v0.2.0) | Experimental 96-bit exponential lottery described in Section 6 and the benchmarking harness used in Section 7 |
 | [Logos PoL entry points](https://github.com/logos-blockchain/logos-blockchain/blob/e9ae6bd29be85409346574e378d35a2765d52518/zk/proofs/pol/src/lib.rs) | Witness generation, proving, compression and verification in the node |
 | [Native witness adapter](https://github.com/logos-blockchain/logos-blockchain-circuits/blob/d10d512253fe7d6a00d5eaeebb6d5d53d6542f63/src/pol/ffi.cpp) | In-memory C++ entry point used in the fresh-witness experiment |
 | [Rust prover wrapper](https://github.com/logos-blockchain/logos-blockchain/blob/e9ae6bd29be85409346574e378d35a2765d52518/zk/circuits/prover/src/rapidsnark.rs) and [RapidSnark binding](https://github.com/logos-blockchain/logos-blockchain-rust-rapidsnark/tree/e91187f8ccb5bbfc7bb00dac88169112428da78f) | Proving from a key and witness in memory |
 | [Logos Groth16 verifier](https://github.com/logos-blockchain/logos-blockchain/blob/e9ae6bd29be85409346574e378d35a2765d52518/zk/groth16/src/verifier.rs) | Verification with a prepared key |
 
 The Logos links document the baseline and the shared backends. Lottery96 implements the experimental change to the lottery circuit separately.
+
+### 7.5. How to reproduce the native benchmarks
+
+Start with [Lottery96 v0.2.0](https://github.com/AMozeika/lottery96/releases/tag/v0.2.0). Download and extract the [source ZIP](https://github.com/AMozeika/lottery96/archive/refs/tags/v0.2.0.zip), then open a terminal in the extracted folder containing `benchmarks/`. Run the following commands from that folder.
+
+**Check the published numbers on any platform.** With Python 3.11 or later, run
+
+```sh
+python3 benchmarks/native/report.py --replay
+```
+
+This command recalculates the summaries from the [published measurements](https://github.com/AMozeika/lottery96/tree/v0.2.0/benchmarks) without generating new proofs. It checks 120 measurements for each experiment. A successful run prints “matches published data” for `summary.csv`, `precomputed-runs.csv` and `precomputed.csv`. The tables in Sections 7.1 and 7.2 show rounded values.
+
+**Generate new proofs and measure their performance on Apple Silicon.** The [native harness](https://github.com/AMozeika/lottery96/blob/v0.2.0/benchmarks/native/README.md) targets macOS arm64. The original measurements used an Apple M2, Rust and Cargo 1.100.0, Zig 0.14.1, Node.js 24.24.0, Python 3.11 and Homebrew GMP headers. See the linked instructions for prerequisites and the GMP include path. Allow several GB of free space and several hours for the first setup.
+
+```sh
+build=$(mktemp -d)/lottery96
+echo "$build"
+bash benchmarks/native/setup.sh "$build" &&
+  bash benchmarks/native/run.sh "$build" results
+```
+
+Save the printed build path. The setup script downloads and checks the pinned dependencies, builds both circuits and generates local test keys. **Use these keys only for benchmarking.** The run script compares Taylor (`pol`) and Lottery96 (`pol_c8`) on the same synthetic winning note. It runs 60 pairs with fresh witnesses and five sets of 12 pairs with precomputed witnesses. The harness checks the witnesses, proof verification and rejection of a modified public output as described in Section 7.3.
+
+**Read the results.** In the `results/` folder under the printed build path, use the following files.
+
+| Experiment | Raw measurements | Summary | Compare with |
+|---|---|---|---|
+| Fresh witnesses | `wruns.csv` | `summary.csv` | Section 7.1 |
+| Precomputed witnesses | `precomputed-runs.csv` | `precomputed.csv` | Section 7.2 |
+
+For example, compare the two medians in the `total_ms` row of `summary.csv` with 414.05 ms and 415.18 ms in Section 7.1. A new run can give different times because CPU load, temperature and software versions affect both circuits. Compare the two circuits within the same run and keep `toolchain.txt` and `artifacts.sha256` with the measurements.
+
+To repeat the experiment with the same keys, close other intensive applications and run the following command in the same terminal. The new measurements go into a separate `repeat/` folder.
+
+```sh
+bash benchmarks/native/run.sh "$build" repeat
+```
 
 ## 8. What can a participant gain by splitting stake over several years?
 
