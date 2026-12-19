@@ -1,6 +1,6 @@
 # Risks of using the Taylor approximation in Cryptarchia leader election
 
-Version 1.6.0 · 19 December 2026
+Version 1.6.1 · 19 December 2026
 
 ## Executive summary
 
@@ -677,7 +677,7 @@ Each row uses equal notes. The probability columns are percentages. The two Δ c
 | 1,000 | 3.33333333% | 3.33333333% | +6.439 × 10⁻⁶ | −1.709 × 10⁻²⁵ |
 | 100,000,000 | 3.33333333% | 3.33333333% | +6.439 × 10⁻⁶ | −1.425 × 10⁻²⁰ |
 
-![Change in the probability of at least one win per slot as the number of notes increases from 1 to 100. Taylor gives a gain, while the 96-bit lottery gives a tiny loss in this example.](assets/stake-splitting-v1.6.0.png)
+![Change in the probability of at least one win per slot as the number of notes increases from 1 to 100. Taylor gives a gain, while the 96-bit lottery gives a tiny loss in this example.](assets/stake-splitting-v1.6.1.png)
 
 *Figure 1. Effect of dividing 100,000,000 stake units among 1 to 100 notes at D = 100,000,000 and f = 1/30. Each dot compares a partition with the original single note. When equal division is impossible, note values differ by at most one unit. The left panel uses units of 10⁻⁶ and the right panel uses 10⁻²⁶. The vertical scales differ by a factor of 10²⁰.*
 
