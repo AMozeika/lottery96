@@ -4,6 +4,8 @@
 
 This research prototype has not been audited or deployed. It does not generate tickets, establish eligibility on its own or prove consensus security. No license has been selected for the original code. Upstream projects retain their own licenses.
 
+Read the [engineering brief](docs/engineering-brief.md) for a comparison with the Taylor lottery, including the effect of stake splitting, proof generation and verification times, and proving-key size.
+
 ## Mathematical analysis
 
 The [mathematical analysis](docs/README.md) compares the Taylor approximation with the exponential lottery. It derives bounds on rounding error, the effect of splitting stake over multiple slots, and bias in total stake inference. [Figure 1](docs/assets/stake-splitting-v1.6.3.png) compares the change in winning probability when a participant splits one note into up to 100 notes.
