@@ -4,6 +4,10 @@
 
 This research prototype has not been audited or deployed. It does not generate tickets, establish eligibility on its own or prove consensus security. No license has been selected for the original code. Upstream projects retain their own licenses.
 
+## Mathematical analysis
+
+The [mathematical analysis](docs/README.md) compares the Taylor approximation with the exponential lottery. It derives bounds on rounding error, the effect of splitting stake over multiple slots, and bias in total stake inference. [Figure 1](docs/assets/stake-splitting-v1.5.1.png) compares the change in winning probability when a participant splits one note into up to 100 notes.
+
 ## Try it in Python
 
 Python 3.11 or newer is sufficient. Run from the repository root.
