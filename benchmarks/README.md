@@ -1,5 +1,7 @@
 # Benchmark data
 
+Use the [native harness](native/README.md) to reproduce both experiments. To verify the tables from the saved measurements without a native build, run `python3 benchmarks/native/report.py --replay` from the repository root.
+
 The two experiments used an Apple M2, an optimized Rust 1.100.0 build, Groth16 over BN254, depth 40 and the same synthetic winning note (v = 50,000,000 and D = 100,000,000). The harness called the [Logos prover and verifier backends](https://github.com/logos-blockchain/logos-blockchain/blob/e9ae6bd29be85409346574e378d35a2765d52518/zk/proofs/pol/src/lib.rs) with [RapidSnark 0.0.8 via Rust](https://github.com/logos-blockchain/logos-blockchain-rust-rapidsnark/tree/e91187f8ccb5bbfc7bb00dac88169112428da78f). The fresh-witness test used the [Logos in-memory adapter](https://github.com/logos-blockchain/logos-blockchain-circuits/blob/d10d512253fe7d6a00d5eaeebb6d5d53d6542f63/src/pol/ffi.cpp), Circom 2.2.3 and Zig C++ at -O3. These were isolated tests of the proof path with a generic input layout and experimental keys.
 
 - [Fresh witnesses](wruns.csv) and [summary](summary.csv). One run of 60 pairs after two warmup pairs. Total time covers JSON serialization, witness generation and buffer copying, proving, signal conversion and proof encoding. It excludes key preparation, coefficient computation, disk reads, wallet scanning, networking and verification. Each native witness matched its respective WASM witness.

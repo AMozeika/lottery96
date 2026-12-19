@@ -57,6 +57,8 @@ The ideal probability is 1 − (29/30)^(v/D). Write the corresponding losing pro
 
 ## Experimental results
 
+The [native benchmarking harness](benchmarks/native/README.md) rebuilds both Proof of Leadership circuits and runs the fresh and precomputed witness experiments on Apple Silicon. To check the published summaries on any platform, run `python3 benchmarks/native/report.py --replay` from the repository root.
+
 | Full PoL | Taylor | Paired four-bit |
 |---|---:|---:|
 | Public inputs, excluding outputs | 8 | 7 |

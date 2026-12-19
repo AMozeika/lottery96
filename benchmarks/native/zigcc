@@ -1,0 +1,10 @@
+#!/bin/bash
+args=()
+while (( $# )); do
+case "$1" in
+-liconv) shift ;;
+-Wl,-exported_symbols_list) shift 2 ;;
+*) args+=("$1");shift;;
+esac
+done
+exec zig cc -target aarch64-macos.13.0 -fno-sanitize=all "${args[@]}"
