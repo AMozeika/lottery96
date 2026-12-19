@@ -1,6 +1,6 @@
 # Lottery96 · paired four-bit exponential lottery
 
-**Experimental release v0.1.0** for engineers evaluating leader election with a private note value. The Python and Rust references implement the same integer decision as the Circom circuit at a slot activation coefficient of 1/30. The implementation uses 96 **fractional** bits and one public lottery coefficient.
+**Experimental release v0.2.0** for engineers evaluating leader election with a private note value. The Python and Rust references implement the same integer decision as the Circom circuit at a slot activation coefficient of 1/30. The implementation uses 96 **fractional** bits and one public lottery coefficient.
 
 This research prototype has not been audited or deployed. It does not generate tickets, establish eligibility on its own or prove consensus security. No license has been selected for the original code. Upstream projects retain their own licenses.
 

@@ -12,7 +12,7 @@ Version 1.5.1 · 18 December 2026
 
 The prototype pairs four-bit digits of a scaled exponent and uses fixed lookup tables. This reduces the lottery’s public inputs from two to one and bounds the per-note probability error before ticket discretization by 3.331 × 10⁻²⁸. Sections 6.5–6.7 quantify the effect of stake splitting. Deployment would require node integration and a consensus security analysis.
 
-The [Lottery96 repository](https://github.com/AMozeika/lottery96) contains the experimental implementation. Download [release v0.1.0](https://github.com/AMozeika/lottery96/releases/tag/v0.1.0) for the Circom circuit, Rust and Python code, test vectors and benchmark results.
+The [Lottery96 repository](https://github.com/AMozeika/lottery96) contains the experimental implementation. Download [release v0.2.0](https://github.com/AMozeika/lottery96/releases/tag/v0.2.0) for the Circom circuit, Rust and Python code, test vectors, benchmark results and the native benchmarking harness.
 
 **How much can splitting help?** For a single 64-bit note split into any number of eligible positive integer notes, the prototype limits the increase in the probability of at least one win to less than 3.331 × 10⁻²⁸ per slot. This assumes independent uniform tickets and a common estimate. Rounding can move the probability in either direction. Proposition 1 proves the bound, and Figure 1 compares the effect with Taylor.
 
@@ -747,7 +747,7 @@ The prototype verified faster in 53 of 60 pairs in this run. Both experiments sh
 
 | Source | Role |
 |---|---|
-| [Lottery96 repository](https://github.com/AMozeika/lottery96) and [v0.1.0 release](https://github.com/AMozeika/lottery96/releases/tag/v0.1.0) | Experimental 96-bit exponential lottery described in Section 6 |
+| [Lottery96 repository](https://github.com/AMozeika/lottery96) and [v0.2.0 release](https://github.com/AMozeika/lottery96/releases/tag/v0.2.0) | Experimental 96-bit exponential lottery described in Section 6 |
 | [Logos PoL entry points](https://github.com/logos-blockchain/logos-blockchain/blob/e9ae6bd29be85409346574e378d35a2765d52518/zk/proofs/pol/src/lib.rs) | Witness generation, proving, compression and verification in the node |
 | [Native witness adapter](https://github.com/logos-blockchain/logos-blockchain-circuits/blob/d10d512253fe7d6a00d5eaeebb6d5d53d6542f63/src/pol/ffi.cpp) | In-memory C++ entry point used in the fresh-witness experiment |
 | [Rust prover wrapper](https://github.com/logos-blockchain/logos-blockchain/blob/e9ae6bd29be85409346574e378d35a2765d52518/zk/circuits/prover/src/rapidsnark.rs) and [RapidSnark binding](https://github.com/logos-blockchain/logos-blockchain-rust-rapidsnark/tree/e91187f8ccb5bbfc7bb00dac88169112428da78f) | Proving from a key and witness in memory |
