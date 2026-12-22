@@ -1,6 +1,6 @@
 # Risks of using the Taylor approximation in Cryptarchia leader election
 
-Version 1.7.0 · 22 December 2026
+Version 1.7.1 · 22 December 2026
 
 ## Executive summary
 
@@ -18,7 +18,7 @@ Version 1.7.0 · 22 December 2026
 
 The prototype pairs four-bit digits of a scaled exponent and uses fixed lookup tables. This reduces the lottery’s public inputs from two to one and bounds the per-note probability error before ticket discretization by 3.331 × 10⁻²⁸. Sections 6.5–6.7 quantify the effect of stake splitting. Deployment would require node integration and a consensus security analysis.
 
-The [Lottery96 repository](https://github.com/AMozeika/lottery96) contains the experimental implementation. Download the [latest release](https://github.com/AMozeika/lottery96/releases/latest) for the Circom circuit, Rust and Python code, test vectors, mathematical analysis and complete native benchmarking harness. Section 7.5 pins the original benchmark to v0.2.2. The [generalized implementation](../README.md) and [new measurements](../benchmarks/README.md) are in this repository. Use this checkout for the configurable experiments.
+**Code and data.** [Lottery96 v0.3.0](https://github.com/AMozeika/lottery96/releases/tag/v0.3.0) includes the generalized implementation, numerical tests, native benchmarking harness, raw measurements and [analysis v1.7.0](https://github.com/AMozeika/lottery96/blob/v0.3.0/docs/README.md). This document revision adds reproduction instructions in Section 7.9. Section 7.5 retains v0.2.2 for the original experiments. For future updates, see the [repository](https://github.com/AMozeika/lottery96) or the [latest release](https://github.com/AMozeika/lottery96/releases/latest).
 
 **How much can splitting help?** For a single 64-bit note split into any number of eligible positive integer notes, the prototype limits the increase in the probability of at least one win to less than 3.331 × 10⁻²⁸ per slot. This assumes independent uniform tickets and a common estimate. Rounding can move the probability in either direction. Proposition 1 proves the bound, and Figure 1 compares the effect with Taylor.
 
@@ -683,7 +683,7 @@ Each row uses equal notes. The probability columns are percentages. The two Δ c
 | 1,000 | 3.33333333% | 3.33333333% | +6.439 × 10⁻⁶ | −1.709 × 10⁻²⁵ |
 | 100,000,000 | 3.33333333% | 3.33333333% | +6.439 × 10⁻⁶ | −1.425 × 10⁻²⁰ |
 
-![Change in the probability of at least one win per slot as the number of notes increases from 1 to 100. Taylor gives a gain, while the 96-bit lottery gives a tiny loss in this example.](assets/stake-splitting-v1.7.0.png)
+![Change in the probability of at least one win per slot as the number of notes increases from 1 to 100. Taylor gives a gain, while the 96-bit lottery gives a tiny loss in this example.](assets/stake-splitting-v1.7.1.png)
 
 *Figure 1. Effect of dividing 100,000,000 stake units among 1 to 100 notes at D = 100,000,000 and f = 1/30. Each dot compares a partition with the original single note. When equal division is impossible, note values differ by at most one unit. The left panel uses units of 10⁻⁶ and the right panel uses 10⁻²⁶. The vertical scales differ by a factor of 10²⁰.*
 
@@ -756,6 +756,8 @@ The full circuit grows by 0.0168%. Migrating to the wider circuit requires a new
 **Does the error analysis change?** For every supported f, rounding R and truncating vR still contribute less than 2/Q in total to the exponent error. The table factors and multiplication order are unchanged. The proof in Section 6.4 therefore gives the same absolute error bound. At a common f and D the ideal losing probabilities still multiply to the ideal loss for the combined stake. Consequently the argument of Proposition 1 also applies to the wider build under the same ticket and partition assumptions.
 
 ### 6.9. Numerical correctness across ten coefficients
+
+The [numerical test suite](https://github.com/AMozeika/lottery96/tree/v0.3.0/benchmarks/accuracy-ten) includes the input vectors and results. Section 7.9 explains how to rerun it.
 
 We fixed D = 100,000,000 and tested each coefficient at nine exact ratios x = v/D.
 
@@ -847,7 +849,7 @@ The prototype verified faster in 53 of 60 pairs in this run. Both experiments sh
 
 | Source | Role |
 |---|---|
-| [Lottery96 repository](https://github.com/AMozeika/lottery96) and [latest release](https://github.com/AMozeika/lottery96/releases/latest) | Experimental 96-bit exponential lottery described in Section 6 and the benchmarking harness used in Section 7 |
+| [Lottery96 v0.3.0](https://github.com/AMozeika/lottery96/releases/tag/v0.3.0) and [benchmark guide](https://github.com/AMozeika/lottery96/blob/v0.3.0/benchmarks/README.md) | Configurable circuit, accuracy tests and native experiments in Sections 6.8–6.9 and 7.6–7.8 |
 | [Logos PoL entry points](https://github.com/logos-blockchain/logos-blockchain/blob/e9ae6bd29be85409346574e378d35a2765d52518/zk/proofs/pol/src/lib.rs) | Witness generation, proving, compression and verification in the node |
 | [Native witness adapter](https://github.com/logos-blockchain/logos-blockchain-circuits/blob/d10d512253fe7d6a00d5eaeebb6d5d53d6542f63/src/pol/ffi.cpp) | In-memory C++ entry point used in the fresh-witness experiment |
 | [Rust prover wrapper](https://github.com/logos-blockchain/logos-blockchain/blob/e9ae6bd29be85409346574e378d35a2765d52518/zk/circuits/prover/src/rapidsnark.rs) and [RapidSnark binding](https://github.com/logos-blockchain/logos-blockchain-rust-rapidsnark/tree/e91187f8ccb5bbfc7bb00dac88169112428da78f) | Proving from a key and witness in memory |
@@ -857,7 +859,7 @@ The Logos links document the baseline and the shared backends. Lottery96 impleme
 
 ### 7.5. How to reproduce the original native benchmarks
 
-Start with [Lottery96 v0.2.2](https://github.com/AMozeika/lottery96/releases/tag/v0.2.2). Download and extract the [source ZIP](https://github.com/AMozeika/lottery96/archive/refs/tags/v0.2.2.zip), then open a terminal in the extracted folder containing `benchmarks/`. Run the following commands from that folder.
+For the configurable v0.3.0 experiments, go directly to Section 7.9. To reproduce the historical tables in Sections 7.1 and 7.2, start with [Lottery96 v0.2.2](https://github.com/AMozeika/lottery96/releases/tag/v0.2.2). Download and extract the [source ZIP](https://github.com/AMozeika/lottery96/archive/refs/tags/v0.2.2.zip), then open a terminal in the extracted folder containing `benchmarks/`. Run the following commands from that folder.
 
 **Check the published numbers on any platform.** With Python 3.11 or later, run
 
@@ -942,14 +944,80 @@ The tests used an Apple M2, native arm64 Rust 1.100.0 in release mode, Circom 2.
 - **Correctness.** All 600 measured proofs verified. Each native witness matched its Circom WebAssembly reference byte for byte. The harness checked the public rate, compared the two outputs across cases and required rejection after modifying a public output.
 - **Scope.** The timers exclude rate derivation, slot selection, wallet scanning, key loading and setup. These experiments measure the cost of proving and verifying a winning note. They do not measure throughput of a running node or establish consensus security.
 
-**Reproducing the new experiments.** The [benchmark guide](../benchmarks/README.md) maps the research packages accompanying this revision to runnable experiments in this checkout. The historical commands in Section 7.5 reproduce only the original comparison.
+### 7.9. Reproducing the generalized Lottery96 results with v0.3.0
 
-| Package | Contents and entry point |
-|---|---|
-| [Numerical checks](../benchmarks/accuracy-ten/README.md) | Numerical tests, reference probabilities, ticket checks and splitting results. Start with `accuracy-ten/README.md`. |
-| [Native benchmarks](../benchmarks/native-ten/README.md) | Three-way comparison, ten-coefficient sweep, raw measurements and build instructions. Start with `native-ten/METHOD.md`. See also the [three-way methods](../benchmarks/native-generalized/METHOD.md). |
+Download the [v0.3.0 source ZIP](https://github.com/AMozeika/lottery96/archive/refs/tags/v0.3.0.zip) and extract it, or use the Git commands below. The release points to [commit 4ab4f77](https://github.com/AMozeika/lottery96/commit/4ab4f7769def2792d4260d4ac29e101ee6673b4f). Run each experiment from the v0.3.0 directory containing `prepare.py` and `benchmarks/`. The three procedures are independent.
 
-For the ten-coefficient sweep, running `python3 summarize.py` in `native-ten/` checks the recorded order and component sums and regenerates the tables. The summary requires no proving keys. Fresh native runs require the Apple Silicon toolchain described in the packages.
+```sh
+git clone --branch v0.3.0 --depth 1 https://github.com/AMozeika/lottery96.git lottery96-0.3.0
+cd lottery96-0.3.0
+```
+
+| Goal | Requirements | Expected output |
+|---|---|---|
+| A. Check the published benchmark tables | Python 3.11 or later | Recalculated medians, quartiles and timing chart |
+| B. Repeat the numerical tests | Python, Git, Rust and Cargo, Node.js, Circom and Bash | Probability errors, splitting results and Circom decisions |
+| C. Measure new proofs | Apple Silicon Mac with the native toolchain | Fresh timing samples and verification checks |
+
+**A. Recalculate the published benchmark tables**
+
+This is the quickest way to check the numbers in Sections 7.6 and 7.7. The scripts read the saved timing samples, check the round order and component sums, and rewrite the summary files in the checkout. No proof keys or native build are needed.
+
+```sh
+python3 benchmarks/native-generalized/summarize.py
+python3 benchmarks/native-ten/summarize.py
+python3 benchmarks/native-ten/compare.py
+```
+
+Compare [the three-way summary](https://github.com/AMozeika/lottery96/blob/v0.3.0/benchmarks/native-generalized/summary.csv) with Section 7.6 and [the ten-coefficient summary](https://github.com/AMozeika/lottery96/blob/v0.3.0/benchmarks/native-ten/summary.csv) with Section 7.7. Open `benchmarks/native-ten/comparison.html` locally to inspect the medians and interquartile ranges. For example, the ten-coefficient run at f = 1/30 gives 935.760 ms for total generation and 4.025 ms for verification.
+
+**B. Repeat the numerical correctness tests**
+
+Use Python 3.11 or later, Rust with Cargo, Node.js 24, Circom 2.2.3, Git and Bash. Start with a clean checkout so the directories `upstream/`, `circomlib/` and `build/` are available. The first two commands check the Python and Rust implementations. The remaining commands pin both circuit dependencies, compile the standalone generalized lottery and run the [ten-coefficient suite](https://github.com/AMozeika/lottery96/blob/v0.3.0/benchmarks/accuracy-ten/README.md).
+
+```sh
+python3 test_reference.py
+cargo test --locked --manifest-path rust/Cargo.toml
+git clone https://github.com/logos-blockchain/logos-blockchain-circuits.git upstream
+git -C upstream checkout --detach d10d512253fe7d6a00d5eaeebb6d5d53d6542f63
+git clone https://github.com/iden3/circomlib.git circomlib
+git -C circomlib checkout --detach 35e54ea21da3e8762557234298dbb553c175ea8d
+python3 prepare.py upstream circomlib build
+(cd build && circom mantle/c8.circom --O2 --wasm --r1cs)
+bash benchmarks/accuracy-ten/run.sh build
+```
+
+The runner prints the temporary output directory and compares the regenerated CSVs and ticket vectors byte for byte with the release. Expect 90 probability comparisons, 270 equal-split cases, 300,140 sampled monotonicity comparisons with no decreases, and the final message `400 cases, 769 Circom boundary checks passed`. See [summary.csv](https://github.com/AMozeika/lottery96/blob/v0.3.0/benchmarks/accuracy-ten/summary.csv) for the main grid and [other.csv](https://github.com/AMozeika/lottery96/blob/v0.3.0/benchmarks/accuracy-ten/other.csv) for the additional cases, including the zero-threshold example.
+
+To check the full Proof of Leadership witness as well, run these two commands after the standalone build.
+
+```sh
+(cd build && circom mantle/pol_c8.circom --O2 --wasm --r1cs)
+node check.cjs build
+```
+
+**C. Generate and time fresh native proofs**
+
+The [native prerequisites](https://github.com/AMozeika/lottery96/blob/v0.3.0/benchmarks/native/README.md) target macOS arm64. The measurements used an Apple M2, Rust and Cargo 1.100.0, Zig 0.14.1, Node.js 24.24.0, Python 3.11 and Homebrew GMP headers. Set `GMP_INCLUDE` to the directory containing `gmp.h` if it is outside `/opt/homebrew/opt/gmp/include`. Allow several GB of disk space and several hours for the first setup.
+
+Run the commands in order in the same terminal. Save the printed path. The second build reuses files from the first, so keep both directories in place. The scripts download pinned dependencies and generate fresh local test keys. **Never deploy these keys.**
+
+```sh
+build_root=$(mktemp -d)
+echo "$build_root"
+bash benchmarks/native/setup.sh "$build_root/base" &&
+  bash benchmarks/native-generalized/reproduce.sh "$PWD" "$build_root/base" "$build_root/generalized" &&
+  bash benchmarks/native-ten/repeat.sh "$build_root/generalized"
+```
+
+The first step builds the Taylor and original Lottery96 baselines. The second adds the generalized circuit and runs the three-way comparison. The third reuses the generalized keys for all ten coefficients. The new files appear under the printed build path.
+
+| Experiment | Measured proofs | Output directory | Files to inspect |
+|---|---:|---|---|
+| [Three implementations at f = 1/30](https://github.com/AMozeika/lottery96/blob/v0.3.0/benchmarks/native-generalized/METHOD.md) | 360 | `generalized/results/` | `summary.csv`, `wruns.csv`, `runs1.csv` through `runs5.csv` |
+| [Ten coefficients](https://github.com/AMozeika/lottery96/blob/v0.3.0/benchmarks/native-ten/METHOD.md) | 600 | `generalized/ten/` | `config.csv`, `runs.csv`, `summary.csv`, `dispersion.csv`, `normalized.csv` |
+
+Expect timing differences across machines and sessions. Compare implementations within the same run. For the coefficient comparison, use the nine rows with D = 100,000,000. The smallest coefficient uses D = 23 and should be reported separately as a stress test.
 
 ## 8. What can a participant gain by splitting stake over several years?
 
