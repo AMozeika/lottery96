@@ -31,6 +31,29 @@ class TestLottery(unittest.TestCase):
             with self.assertRaises(ValueError):
                 wins(d, v, t)
 
+    def test_fractions(self):
+        for f in [(0, 1), (0, 0), (1, 0), (1, 1), (2, 1), (-1, 3),
+                  (1, 2**32), (True, 30), (1, 30.0), (1,)]:
+            with self.assertRaises(ValueError):
+                multiplier(1, f)
+        self.assertEqual(multiplier(1, (2, 60)), multiplier(1))
+        self.assertEqual(multiplier(1, (3, 4)), 2 << 160)
+        self.assertEqual(loss(1, 1 << 63, (3, 4)), 1)
+        largest = (2**32 - 2, 2**32 - 1)
+        self.assertEqual((multiplier(1, largest) * (2**64 - 1)).bit_length(), 229)
+        cases = json.loads((root / 'tests/fractions.json').read_text())
+        with localcontext() as ctx:
+            ctx.prec = 130
+            for case in cases:
+                f = a, b = case['a'], case['b']
+                d, v = int(case['D']), int(case['value'])
+                self.assertEqual(multiplier(d, f), certified_rate(d, f))
+                self.assertEqual(multiplier(d, f), int(case['rate']))
+                self.assertEqual(threshold(d, v, f), int(case['threshold']))
+                x = -(Decimal(b-a)/b).ln()*v/d
+                exact = Q*(-x).exp() if x < 250 else Decimal(0)
+                self.assertTrue(0 <= loss(d, v, f)-exact < 25+2*Decimal(2).ln())
+
     def test_rounding(self):
         with localcontext() as ctx:
             ctx.prec = 120

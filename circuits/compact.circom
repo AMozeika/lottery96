@@ -44,7 +44,10 @@ template Lookup(w,start) {
         out <== sum;
     }
 }
-template Compact(w) {
+// The verifier derives rate from (f,D). Full u32 fractions require 229 bits.
+// The 220-bit option reproduces the original f=1/30 benchmark.
+template Compact(w, productBits) {
+    assert(productBits==229 || productBits==220);
     assert(w==4 || w==8);
     signal input value;
     signal input ticket;
@@ -54,7 +57,7 @@ template Compact(w) {
     var Q=2**96;
     component v=Num2Bits(64);
     v.in <== value;
-    component scaled=Num2Bits(220);
+    component scaled=Num2Bits(productBits);
     scaled.in <== value*rate;
     var count=96\w;
     component fractional[count];
@@ -66,7 +69,7 @@ template Compact(w) {
     for(var j=0;j<7;j++) whole.bits[j] <== scaled.out[160+j];
     component fits=IsZero();
     var high=0;
-    for(var j=167;j<220;j++) high+=scaled.out[j];
+    for(var j=167;j<productBits;j++) high+=scaled.out[j];
     fits.in <== high;
     signal last <== 1+fits.out*(whole.out-1);
     component prod[count];

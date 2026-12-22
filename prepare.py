@@ -4,9 +4,11 @@ from hashlib import sha256
 import sys,shutil,re
 
 here=Path(__file__).resolve().parent
-if len(sys.argv)!=4:
-    sys.exit("Usage: python3 prepare.py LOGOS_SOURCE CIRCOMLIB NEW_DIRECTORY")
-logos,lib,dest=map(lambda p:Path(p).resolve(),sys.argv[1:])
+legacy = sys.argv[1:2] == ["--legacy"]
+args = sys.argv[2:] if legacy else sys.argv[1:]
+if len(args)!=3:
+    sys.exit("Usage: python3 prepare.py [--legacy] LOGOS_SOURCE CIRCOMLIB NEW_DIRECTORY")
+logos,lib,dest=map(lambda p:Path(p).resolve(),args)
 pins={"pol.circom":"f8a02a0e699dca46e3019949685909f849a118a8337061d1c7406442920c36f1",
       "pol_lib.circom":"d64934119270c8e7854152899c464108cfc95585ccb68e47f8785a88de73632d"}
 for file,digest in pins.items():
@@ -17,6 +19,10 @@ if not (lib/'circuits/bitify.circom').is_file():
 dest.mkdir()
 m=dest/'mantle'
 shutil.copytree(here/'circuits',m)
+template = "Compact(8,220)" if legacy else "Compact(8,229)"
+if legacy:
+    standalone = m / "c8.circom"
+    standalone.write_text(standalone.read_text().replace("Compact(8,229)", template))
 for file in pins:
     shutil.copy(logos/'mantle'/file,m)
 for folder in ('hash_bn','ledger','misc'):
@@ -25,7 +31,7 @@ shutil.copytree(lib/'circuits',dest/'circomlib/circuits')
 s=(m/'pol_lib.circom').read_text()
 i=s.index('    // Compute the lottery threshold')
 j=s.index('    // Check that every constraint holds',i)
-label,source,template,public,decl='c8','compact','Compact(8)','rate','rate'
+label,source,public,decl='c8','compact','rate','rate'
 new=s[:i]+f"""    component winning = {template};
     winning.ticket <== ticket.out;
     winning.value <== value;

@@ -48,7 +48,7 @@ mkdir -p include/nlohmann
 cp "$cache/json.hpp" include/nlohmann/
 fetch compiler.tgz https://registry.npmjs.org/circom2/-/circom2-0.2.23.tgz 020f9985eccb8d6985d548719853b932cd28e9c929562a5a7ae919e6a0ee4f24
 fetch sj.tgz https://registry.npmjs.org/snarkjs/-/snarkjs-0.7.5.tgz 5bbfae20941743f2a901bb0fc1ecd15d52f0f5d6fc629a896bd15f844d0ee84f
-python3 "$repo/prepare.py" circuits lib keys
+python3 "$repo/prepare.py" --legacy circuits lib keys
 (
   cd keys
   tar -xzf "$cache/compiler.tgz" package/circom.wasm

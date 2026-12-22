@@ -10,3 +10,5 @@ __pycache__/
 *.wasm
 *.r1cs
 .DS_Store
+
+/build-legacy/

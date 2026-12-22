@@ -1,6 +1,6 @@
 # Risks of using the Taylor approximation in Cryptarchia leader election
 
-Version 1.6.3 · 19 December 2026
+Version 1.7.0 · 22 December 2026
 
 ## Executive summary
 
@@ -8,11 +8,17 @@ Version 1.6.3 · 19 December 2026
 
 ### What the prototype changes
 
-**A 96-bit exponential lottery took about the same time to prove as Taylor on our test machine.** Across 60 paired rounds with a fresh native witness, median proof generation rose from 414.05 to 415.18 ms (+0.27%). Median verification fell from 1.606 to 1.498 ms (−6.74%). The proving key grew by 1.48 MiB. Section 7 reports both native experiments and their limitations.
+**Lottery96 now supports every coefficient representable by a proper fraction of two unsigned 32-bit integers.** In the experimental build, switching the coefficient requires updating one public input. The wider circuit adds nine constraints and 4,860 bytes to the original proving key size. Once deployed, this circuit can reuse the same keys across coefficients.
+
+**How accurate is it?** Across ten coefficients and nine stake ratios, the largest absolute error in the probability of winning was 1.93 × 10⁻²⁸. At the smallest coefficient, a separate test showed that an extremely small positive probability can round to zero. Sections 6.8–6.9 explain the implementation and this limit.
+
+**Does a larger coefficient take longer to prove?** All 600 measured proofs verified. With the same stake estimate across nine coefficients, median total generation took 892–941 ms and verification took 4.000–4.056 ms. There was no consistent upward trend. The tenth case used a different estimate to obtain a winning test input. Sections 7.6–7.8 distinguish the new comparisons from the original measurements.
+
+**How does the original fixed-coefficient build compare with Taylor?** Across 60 paired rounds with a fresh native witness, median proof generation rose from 414.05 to 415.18 ms (+0.27%). Median verification fell from 1.606 to 1.498 ms (−6.74%). The proving key grew by 1.48 MiB. Sections 7.1–7.5 document these original experiments. Compare timings within each run because machine load varied between sessions.
 
 The prototype pairs four-bit digits of a scaled exponent and uses fixed lookup tables. This reduces the lottery’s public inputs from two to one and bounds the per-note probability error before ticket discretization by 3.331 × 10⁻²⁸. Sections 6.5–6.7 quantify the effect of stake splitting. Deployment would require node integration and a consensus security analysis.
 
-The [Lottery96 repository](https://github.com/AMozeika/lottery96) contains the experimental implementation. Download the [latest release](https://github.com/AMozeika/lottery96/releases/latest) for the Circom circuit, Rust and Python code, test vectors, mathematical analysis and complete native benchmarking harness. Section 7.5 specifies a fixed software version so readers can reproduce the benchmarks even after a new release.
+The [Lottery96 repository](https://github.com/AMozeika/lottery96) contains the experimental implementation. Download the [latest release](https://github.com/AMozeika/lottery96/releases/latest) for the Circom circuit, Rust and Python code, test vectors, mathematical analysis and complete native benchmarking harness. Section 7.5 pins the original benchmark to v0.2.2. The [generalized implementation](../README.md) and [new measurements](../benchmarks/README.md) are in this repository. Use this checkout for the configurable experiments.
 
 **How much can splitting help?** For a single 64-bit note split into any number of eligible positive integer notes, the prototype limits the increase in the probability of at least one win to less than 3.331 × 10⁻²⁸ per slot. This assumes independent uniform tickets and a common estimate. Rounding can move the probability in either direction. Proposition 1 proves the bound, and Figure 1 compares the effect with Taylor.
 
@@ -493,7 +499,7 @@ There are two possible approaches. One is to bound the difference between the im
 
 The prototype moves all dependence on the epoch’s stake estimate into **one public integer**. The circuit can then use the same lookup tables in every epoch. The 96 bits specify the number of fractional bits in the calculation. The note value remains a private 64-bit integer.
 
-### 6.1. What the verifier computes
+### 6.1. What the verifier computes for the original coefficient
 
 Let v be the note value and D the stake estimate for the epoch, with 0 ≤ v < 2⁶⁴ and 1 ≤ D < 2⁶⁴. For f = 1/30, rewrite the probability of losing as a power of two.
 
@@ -517,7 +523,7 @@ For this choice of f, K is `71481461184103493011754997850262774630243430958`. Ta
 
 Set Q = 2⁹⁶. Both implementations must use the same integer operations and rounding order.
 
-1. **Scale the exponent.** Compute Z = ⌊vR / 2⁶⁴⌋. Then Z/Q approximates t from below. The product vR fits in 220 bits for the stated inputs.
+1. **Scale the exponent.** Compute Z = ⌊vR / 2⁶⁴⌋. Then Z/Q approximates t from below. At f = 1/30 the product vR fits in 220 bits. Section 6.8 derives the width for the full coefficient range.
 2. **Read twelve table entries.** Split the 96 fractional bits of Z/Q into 24 four-bit digits. Pair adjacent digits. One digit selects a row and the other a column of a fixed 16 × 16 table for that position. Each pair represents an eight-bit value k from 0 to 255.
 3. **Combine the factors.** Start with the least significant pair’s factor, multiply by the remaining eleven factors in order, then by the whole-part factor. Round up after each multiplication. This gives twelve fixed-point multiplications.
 4. **Compare the ticket.** Use the resulting integer loss L to decide whether the note wins.
@@ -677,7 +683,7 @@ Each row uses equal notes. The probability columns are percentages. The two Δ c
 | 1,000 | 3.33333333% | 3.33333333% | +6.439 × 10⁻⁶ | −1.709 × 10⁻²⁵ |
 | 100,000,000 | 3.33333333% | 3.33333333% | +6.439 × 10⁻⁶ | −1.425 × 10⁻²⁰ |
 
-![Change in the probability of at least one win per slot as the number of notes increases from 1 to 100. Taylor gives a gain, while the 96-bit lottery gives a tiny loss in this example.](assets/stake-splitting-v1.6.3.png)
+![Change in the probability of at least one win per slot as the number of notes increases from 1 to 100. Taylor gives a gain, while the 96-bit lottery gives a tiny loss in this example.](assets/stake-splitting-v1.7.0.png)
 
 *Figure 1. Effect of dividing 100,000,000 stake units among 1 to 100 notes at D = 100,000,000 and f = 1/30. Each dot compares a partition with the original single note. When equal division is impossible, note values differ by at most one unit. The left panel uses units of 10⁻⁶ and the right panel uses 10⁻²⁶. The vertical scales differ by a factor of 10²⁰.*
 
@@ -700,6 +706,100 @@ P^2\Delta_2=P\bigl(P-H(2w)\bigr)-\bigl(P-H(w)\bigr)^2.
 $$
 
 For the prototype this integer is positive. Thus even a two-way equal split can increase the chance of winning. Proposition 1 limits the size of that increase for one slot. A consensus analysis must still address repeated elections, changes in D and the joint distribution of honest and adversarial wins.
+
+### 6.8. Generalizing Lottery96 to configurable coefficients
+
+The original implementation fixes f = 1/30. The generalized implementation accepts a Logos `ProperU32Fraction` with numerator a and denominator b satisfying 0 < a < b < 2³². Write M = 2³² − 1. The endpoints are 1/M and (M−1)/M. Zero and one are excluded.
+
+The key observation is that the tables in Section 6.2 depend on the bits of the exponent. Changing f changes how we compute the exponent, while the same tables still evaluate the losing probability.
+
+$$
+1-\phi_f(v/D)=2^{-t},\qquad
+t=\frac{v}{D}\log_2\!\left(\frac{b}{b-a}\right).
+$$
+
+**At configuration time**, compute the integer constant
+
+$$
+K_f=\left\lfloor 2^{160}\log_2\!\left(\frac{b}{b-a}\right)\right\rfloor.
+$$
+
+**For each estimate D**, derive the public input R. For each note, use its private value v to form the scaled exponent Z.
+
+$$
+R=\left\lfloor\frac{K_f}{D}\right\rfloor,\qquad
+Z=\left\lfloor\frac{vR}{2^{64}}\right\rfloor.
+$$
+
+The Rust implementation extracts the logarithm’s binary digits by repeated squaring with integer lower and upper bounds. It increases precision if the bounds disagree about a digit. The Python reference independently brackets the logarithm using decimal arithmetic and handles exact powers of two separately. Equivalent fractions yield the same constant. This avoids making a floating-point rounding decision part of consensus.
+
+**What must the verifier check?** The proof binds the election to R. The verifier must derive R from the agreed fraction and epoch estimate, or reject a supplied value that differs. The proof alone cannot identify which pair of f and D produced R.
+
+**Why nine additional constraints?** Since b/(b−a) ≤ b < 2³², its base-two logarithm is less than 32. Therefore
+
+$$
+K_f<2^{165},\qquad R\leq K_f,\qquad vR<2^{229}<P.
+$$
+
+The largest coefficient at D = 1 and v = 2⁶⁴ − 1 requires all 229 bits. The extra nine bits each require a Boolean constraint. The fractional precision remains 96 bits. The integer part of Z/Q may occupy 69 bits, so the implementation caps the shift at 96 before narrowing it to a machine integer. This gives the whole-part factor in Section 6.2 even for extreme estimates.
+
+| Property | Original Lottery96 | Generalized Lottery96 |
+|---|---:|---:|
+| Product width | 220 bits | 229 bits |
+| Standalone lottery constraints | 4,222 | 4,231 |
+| Full Proof of Leadership constraints | 53,585 | 53,594 |
+| Full circuit public inputs / outputs | 7 / 2 | 7 / 2 |
+| Proving key in bytes | 32,064,594 | 32,069,454 |
+
+The full circuit grows by 0.0168%. Migrating to the wider circuit requires a new proving and verification key pair. Subsequent coefficient changes within this build reuse those keys.
+
+**Does the error analysis change?** For every supported f, rounding R and truncating vR still contribute less than 2/Q in total to the exponent error. The table factors and multiplication order are unchanged. The proof in Section 6.4 therefore gives the same absolute error bound. At a common f and D the ideal losing probabilities still multiply to the ideal loss for the combined stake. Consequently the argument of Proposition 1 also applies to the wider build under the same ticket and partition assumptions.
+
+### 6.9. Numerical correctness across ten coefficients
+
+We fixed D = 100,000,000 and tested each coefficient at nine exact ratios x = v/D.
+
+$$
+x\in\{10^{-6},10^{-3},0.01,0.1,0.5,1,2,10,100\}.
+$$
+
+For uniform canonical tickets the implemented probability p is the first losing ticket divided by P. This includes the final integer threshold rounding. We compared it with the ideal probability at 110 and 160 decimal digits of precision. The references agreed to within 10⁻¹⁰⁰ in absolute probability. We used the following errors.
+
+$$
+e_{\rm abs}=\left|p-\phi_f(x)\right|,\qquad
+e_{\rm rel}=\frac{e_{\rm abs}}{\phi_f(x)}.
+$$
+
+Each column reports its maximum over the nine ratios. Relative errors are expressed as fractions. Here and in Section 7.7, M = 4,294,967,295.
+
+| Coefficient f | Maximum absolute error | Maximum relative error |
+|---|---:|---:|
+| 1/M | 1.515 × 10⁻²⁸ | 3.795 × 10⁻¹³ |
+| 1/1000 | 1.920 × 10⁻²⁸ | 1.526 × 10⁻¹⁹ |
+| 1/100 | 1.928 × 10⁻²⁸ | 1.477 × 10⁻²⁰ |
+| 1/30 | 1.873 × 10⁻²⁸ | 3.943 × 10⁻²¹ |
+| 1/20 | 1.876 × 10⁻²⁸ | 3.321 × 10⁻²¹ |
+| 1/10 | 1.843 × 10⁻²⁸ | 1.318 × 10⁻²¹ |
+| 1/2 | 1.777 × 10⁻²⁸ | 2.161 × 10⁻²² |
+| 9/10 | 1.631 × 10⁻²⁸ | 5.856 × 10⁻²³ |
+| 99/100 | 1.806 × 10⁻²⁸ | 3.404 × 10⁻²³ |
+| (M−1)/M | 1.819 × 10⁻²⁸ | 8.202 × 10⁻²⁴ |
+
+The largest absolute error occurred at f = 1/100 and x = 0.1. It was below the Section 6.4 bound even before adding the ticket correction of less than 1/P. The largest relative error on this grid occurred at f = 1/M and x = 10⁻⁶.
+
+**Where can a positive chance disappear?** In a separate boundary test with f = 1/M, v = 1 and D = 2⁶⁴ − 1, the ideal win probability was about 1.26218 × 10⁻²⁹. The implemented threshold was zero. This chance is close to one unit of the fixed-point scale, 2⁻⁹⁶. The absolute error remains within the bound, but the relative error is 100%. A protocol requiring every eligible note to have a positive chance must address this case explicitly.
+
+**What happens when a note is split?** For each of the 90 grid points we divided the note into N = 2, 10 and 100 equal integer notes. With independent tickets and a common estimate, write p(v) for the implemented probability at fixed f and D. We evaluated
+
+$$
+\Delta_N=1-\bigl(1-p(v/N)\bigr)^N-p(v).
+$$
+
+Across 270 comparisons the signed change ranged from approximately −2.0013 × 10⁻²⁶ to +1.2622 × 10⁻²⁹ per slot. The largest loss occurred for 100 notes at f = 1/100 and x = 0.5. The largest gain occurred for two notes at f = 9/10 and x = 100. Rounding can affect either side of the comparison.
+
+**Do the implementations agree?** The Rust and Python rates and thresholds matched in all 400 cases, including extreme estimates and split note sizes. For each threshold we tested the first losing ticket and, when positive, its predecessor. All 769 standalone Circom decisions agreed with Rust. Circom received the externally derived rate.
+
+A separate Rust sweep covered 300,170 distinct inputs. Among 300,140 comparisons of consecutive sampled note values at fixed f and D, there were 28,297 ties and no decreases. These tests provide evidence for the sampled inputs. They do not prove monotonicity over the entire integer domain.
 
 ## 7. Native Proof of Leadership benchmarks
 
@@ -755,7 +855,7 @@ The prototype verified faster in 53 of 60 pairs in this run. Both experiments sh
 
 The Logos links document the baseline and the shared backends. Lottery96 implements the experimental change to the lottery circuit separately.
 
-### 7.5. How to reproduce the native benchmarks
+### 7.5. How to reproduce the original native benchmarks
 
 Start with [Lottery96 v0.2.2](https://github.com/AMozeika/lottery96/releases/tag/v0.2.2). Download and extract the [source ZIP](https://github.com/AMozeika/lottery96/archive/refs/tags/v0.2.2.zip), then open a terminal in the extracted folder containing `benchmarks/`. Run the following commands from that folder.
 
@@ -792,6 +892,64 @@ To repeat the experiment with the same keys, close other intensive applications 
 ```sh
 bash benchmarks/native/run.sh "$build" repeat
 ```
+
+### 7.6. Comparing Taylor and both Lottery96 builds at f = 1/30
+
+To isolate the cost of the wider product, we reran all three implementations in the same session on an Apple M2. Each used a synthetic winning note worth 50,000,000 at D = 100,000,000. We balanced the order across 60 rounds per implementation. The last row comes from a second experiment using precomputed witnesses. All 360 measured proofs verified across the two experiments.
+
+| Median time in milliseconds | Taylor | Original Lottery96 | Generalized Lottery96 |
+|---|---:|---:|---:|
+| Native witness | 27.02 | 28.43 | 28.59 |
+| Prover alone after a fresh witness | 778.39 | 784.17 | 770.83 |
+| Total generation including encoding | 805.97 | 813.68 | 799.03 |
+| Verification including decompression | 4.274 | 3.950 | 3.950 |
+| Prover alone with a precomputed witness | 774.30 | 766.70 | 795.99 |
+
+The generalized build had a 1.80% lower median total time than the original Lottery96 build in the fresh-witness run. With a precomputed witness its median proving time was 3.82% higher. The ordering reversed, so these measurements do not establish a consistent speed advantage. The key size increase of 4,860 bytes (0.0152%) is independent of timing variability.
+
+### 7.7. Does native performance depend on the coefficient?
+
+We used the same depth-40 Proof of Leadership circuit and the same key pair for all ten coefficients. The synthetic note was worth 50,000,000 throughout. We selected slot 292 using the protocol’s ticket calculation for the test note. Nine coefficients produced valid wins at the same D = 100,000,000.
+
+**Why is the first row different?** At f = 1/M and v/D = 0.5, the chance of winning is about 1.16 × 10⁻¹⁰ per slot. To produce a valid proof with the same note and slot, we deliberately set D = 23 for this case. This is a stress test of an extreme underestimate. Only the remaining nine rows hold D fixed.
+
+All times are medians in milliseconds over 60 measured rounds per coefficient. Total generation includes witness generation, proving and encoding. Verification is separate. Each column has its own median, so component medians need not sum to the total.
+
+| Coefficient f | Estimate D | Witness | Prover alone | Total generation | Verification |
+|---|---:|---:|---:|---:|---:|
+| 1/M | 23 | 30.005 | 906.675 | 937.883 | 4.027 |
+| 1/1000 | 100,000,000 | 29.087 | 861.645 | 891.649 | 4.000 |
+| 1/100 | 100,000,000 | 29.908 | 889.934 | 918.054 | 4.041 |
+| 1/30 | 100,000,000 | 29.675 | 903.436 | 935.760 | 4.025 |
+| 1/20 | 100,000,000 | 31.091 | 905.027 | 941.144 | 4.035 |
+| 1/10 | 100,000,000 | 29.986 | 866.396 | 898.444 | 4.056 |
+| 1/2 | 100,000,000 | 31.010 | 903.250 | 934.189 | 4.041 |
+| 9/10 | 100,000,000 | 30.532 | 892.225 | 922.016 | 4.027 |
+| 99/100 | 100,000,000 | 29.627 | 877.037 | 907.186 | 4.020 |
+| (M−1)/M | 100,000,000 | 30.694 | 884.246 | 917.185 | 4.025 |
+
+**How large is the variation?** Across the nine fixed-estimate cases, median witness time ranged from 29.09 to 31.09 ms, prover time from 861.65 to 905.03 ms, total generation from 891.65 to 941.14 ms and verification from 4.000 to 4.056 ms. The middle 50% of timings overlapped across all nine coefficients for each phase. We found no consistent increase as f rose.
+
+To reduce the influence of fluctuations in machine load, we also divided each timing by the median of the nine fixed-estimate timings for that phase in the same round. Across those nine coefficients, the median percentage deviations for total generation ranged from −1.48% to +2.17%. The experiment cannot rule out smaller effects or establish constant execution time.
+
+### 7.8. What the generalized benchmarks cover
+
+The tests used an Apple M2, native arm64 Rust 1.100.0 in release mode, Circom 2.2.3 with O2 optimization, native C++ witness generation and the Logos Rust proving and verification interfaces with RapidSnark 0.0.8. The three-way comparison and ten-coefficient sweep were separate sessions. Differences between their absolute timings at f = 1/30 should not be attributed to the circuit.
+
+- **Run order.** Two warmup rounds preceded the 60 measured rounds. Each coefficient appeared in each position six times. We retained all measured timings, including spikes.
+- **Witness and proof.** The witness timer includes input serialization, native execution and copying the result. The prover timer covers the RapidSnark call alone. Total generation also includes proof conversion, compression and public input conversion.
+- **Verification.** Each reported sample averages ten verification calls for the same proof, including decompression with a prepared verification key. The 60 proofs per coefficient are the measurement units.
+- **Correctness.** All 600 measured proofs verified. Each native witness matched its Circom WebAssembly reference byte for byte. The harness checked the public rate, compared the two outputs across cases and required rejection after modifying a public output.
+- **Scope.** The timers exclude rate derivation, slot selection, wallet scanning, key loading and setup. These experiments measure the cost of proving and verifying a winning note. They do not measure throughput of a running node or establish consensus security.
+
+**Reproducing the new experiments.** The [benchmark guide](../benchmarks/README.md) maps the research packages accompanying this revision to runnable experiments in this checkout. The historical commands in Section 7.5 reproduce only the original comparison.
+
+| Package | Contents and entry point |
+|---|---|
+| [Numerical checks](../benchmarks/accuracy-ten/README.md) | Numerical tests, reference probabilities, ticket checks and splitting results. Start with `accuracy-ten/README.md`. |
+| [Native benchmarks](../benchmarks/native-ten/README.md) | Three-way comparison, ten-coefficient sweep, raw measurements and build instructions. Start with `native-ten/METHOD.md`. See also the [three-way methods](../benchmarks/native-generalized/METHOD.md). |
+
+For the ten-coefficient sweep, running `python3 summarize.py` in `native-ten/` checks the recorded order and component sums and regenerates the tables. The summary requires no proving keys. Fresh native runs require the Apple Silicon toolchain described in the packages.
 
 ## 8. What can a participant gain by splitting stake over several years?
 
@@ -915,7 +1073,7 @@ A further analysis could couple the two protocols while their observed histories
 
 ## 9. Questions for integration and further analysis
 
-1. **Lottery implementation.** Can independent Rust and circuit implementations agree on boundary tickets, including when a digit changes or the integer exponent reaches 96? Integration would require a coordinated change to the node, public input schema and proof keys.
+1. **Lottery implementation.** How should the node validate the public rate at an era transition, and should eligibility rules require a positive threshold for the smallest note? Integration would require a coordinated change to the node, public input schema and proof keys.
 2. **Adaptive stake inference.** Which steps of the Genesis and Crypsinous arguments continue to hold when the effective slot activation probability depends on the history of stake estimates?
 3. **Inference precision.** Can the node preserve the exact rational activation target across era changes and reproduce the equilibrium predictions of Section 4.5 in simulations?
 4. **Robustness to splitting.** How often can splitting change the observed occupancy history, and how much can the resulting divergence in TSI estimates affect honest and adversarial elections?
