@@ -1,6 +1,6 @@
 # Lottery96 · paired four-bit exponential lottery
 
-**Experimental configurable build.** The Rust and Python references accept every [Logos ProperU32Fraction](https://github.com/logos-blockchain/logos-blockchain/blob/6c0dce0ac9db991f0327c87c71b4c967e9dd0150/utils/src/math.rs#L240-L257) with 0 < a < b ≤ 2³² − 1. The default remains 1/30. The same circuit handles all fractions using one public rate and 96 fractional bits. Protocol configuration can impose narrower limits.
+**Experimental release v0.3.0.** The Rust and Python references accept every [Logos ProperU32Fraction](https://github.com/logos-blockchain/logos-blockchain/blob/6c0dce0ac9db991f0327c87c71b4c967e9dd0150/utils/src/math.rs#L240-L257) with 0 < a < b ≤ 2³² − 1. The default remains 1/30. The same circuit handles all fractions using one public rate and 96 fractional bits. Protocol configuration can impose narrower limits.
 
 This research prototype has not been audited or deployed. It does not generate tickets, establish eligibility on its own or prove consensus security. No license has been selected for the original code. Upstream projects retain their own licenses.
 
@@ -62,7 +62,7 @@ The ideal probability is 1 − (1 − f)^(v/D). Write the corresponding losing p
 
 Both builds use Circom 2.2.3 with `--O2` and the same pinned upstream sources. The only circuit change is the width of the product of the note value and the public rate. The tables are identical.
 
-| Circuit | v0.2.3 (220 bits) | Configurable (229 bits) | Added | Public inputs / outputs |
+| Circuit | v0.2.3 (220 bits) | v0.3.0 (229 bits) | Added | Public inputs / outputs |
 |---|---:|---:|---:|---:|
 | Standalone lottery | 4,222 | 4,231 | 9 (+0.213%) | 1 / 1 |
 | Full PoL | 53,585 | 53,594 | 9 (+0.0168%) | 7 / 2 |
